@@ -1,0 +1,64 @@
+{
+  "classifiers": {
+    "Naive Bayes (TF-IDF)": {
+      "accuracy": 0.9585987261146497,
+      "macro_f1": 0.9562339424739399
+    },
+    "Logistic Regression (TF-IDF)": {
+      "accuracy": 0.9904458598726115,
+      "macro_f1": 0.9902435689872279
+    },
+    "Logistic Regression (GloVe)": {
+      "accuracy": 0.9777070063694268,
+      "macro_f1": 0.97597579982046
+    },
+    "RNN": {
+      "accuracy": 0.6305732484076433,
+      "macro_f1": 0.6189647302141869
+    },
+    "LSTM": {
+      "accuracy": 0.8057324840764332,
+      "macro_f1": 0.7945784541762545
+    },
+    "GRU": {
+      "accuracy": 0.8439490445859873,
+      "macro_f1": 0.8383285855768335
+    }
+  },
+  "perplexity": {
+    "No smoothing (MLE)": "inf",
+    "Laplace (add-1)": 602.912947954386,
+    "Add-k (k=0.05)": 237.78353711894306,
+    "Witten-Bell": 110.80466748679625,
+    "Kneser-Ney": 163.00575098719528,
+    "Witten-Bell (trigram)": 87.97305743460329
+  },
+  "summaries": {
+    "Random 2 sentences": {
+      "rouge1": 0.17,
+      "rouge2": 0.025,
+      "rougeL": 0.117
+    },
+    "Extractive (TF-IDF centre)": {
+      "rouge1": 0.19,
+      "rouge2": 0.028,
+      "rougeL": 0.137
+    }
+  },
+  "retrieval": {
+    "TF-IDF": {
+      "Hit@1": 0.587,
+      "Hit@3": 0.76,
+      "threshold": 0.23,
+      "answered when possible": 0.693,
+      "refused when impossible": 0.6
+    },
+    "Averaged GloVe": {
+      "Hit@1": 0.34,
+      "Hit@3": 0.507,
+      "threshold": 0.85,
+      "answered when possible": 0.467,
+      "refused when impossible": 0.653
+    }
+  }
+}
