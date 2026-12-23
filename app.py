@@ -1,6 +1,6 @@
 """Smart News Analyzer - demo app.   Run with:  streamlit run app.py
 The app uses the small models we trained ourselves, so it works without a GPU or internet."""
-import io, os, re, urllib.request, zipfile
+import io, json, os, re, urllib.request, zipfile
 from collections import Counter, defaultdict
 import nltk, numpy as np, pandas as pd, spacy, streamlit as st, torch
 import torch.nn as nn
@@ -129,7 +129,43 @@ def read_url(url):
 
 st.title("📰 Smart News Analyzer")
 st.caption("AIC365 Natural Language Processing · Faraz Ali (FA23-BDS-049) · Saad Ahmad (FA23-BDS-060)")
-tab1, tab2, tab3 = st.tabs(["Analyze an article", "Ask the news", "Typing helper"])
+tab0, tab1, tab2, tab3 = st.tabs(["📊 Dashboard", "🔍 Analyze an article", "💬 Ask the news", "⌨️ Typing helper"])
+
+with tab0:
+    R, df = json.load(open("models/results.json")), M["df"]
+    scores = pd.DataFrame(R["classifiers"]).T.sort_values("accuracy", ascending=False)
+    k = st.columns(5)
+    k[0].metric("Articles", f"{len(df):,}"); k[1].metric("Categories", df["category"].nunique())
+    k[2].metric("Best accuracy", f"{scores['accuracy'].iloc[0]:.1%}", help=scores.index[0])
+    k[3].metric("LDA topic match", "86.6%", help="Articles whose LDA topic matches their real category (8 topics)")
+    k[4].metric("Date model", "100%", help="Exact matches on 800 test dates, with attention")
+    a, b = st.columns([3, 2])
+    with a, st.container(border=True):
+        st.subheader("Model comparison"); st.caption(f"Accuracy on 314 test articles. Best: {scores.index[0]}")
+        st.bar_chart((scores["accuracy"] * 100).round(1).rename(lambda n: n.replace("Logistic Regression", "LogReg")).rename("Accuracy (%)"), horizontal=True, sort="-Accuracy (%)", height=300, x_label="", y_label="")
+    with b, st.container(border=True):
+        st.subheader("Articles per category"); st.caption("BBC News, 2004-2005, after removing duplicates")
+        st.bar_chart(df["category"].value_counts().rename("Articles"), height=300, x_label="", y_label="Articles")
+    a, b = st.columns(2)
+    with a, st.container(border=True):
+        st.subheader("Words that decide a category", help="Highest Logistic Regression weights")
+        cat = st.selectbox("Category", list(M["clf"].classes_), key="dash_cat")
+        w = M["clf"].named_steps["lr"].coef_[list(M["clf"].classes_).index(cat)]; names = M["clf"].named_steps["tfidf"].get_feature_names_out()
+        top = w.argsort()[::-1][:10]
+        st.bar_chart(pd.Series(w[top], index=names[top], name="Weight"), horizontal=True, sort="-Weight", height=310, x_label="", y_label="")
+    with b, st.container(border=True):
+        st.subheader("Smoothing methods"); st.caption("Perplexity: lower is better. Without smoothing it is infinite.")
+        p = pd.Series({n.replace("(trigram)", "tri"): v for n, v in R["perplexity"].items() if v != "inf"}, name="Perplexity").round(1)
+        st.bar_chart(p, horizontal=True, sort="Perplexity", height=375, x_label="", y_label="")
+    st.subheader("Charts from the notebook")
+    charts = {"Attention heatmap": ("attention", "Which input characters the model looks at while writing each part of the date."),
+              "Confusion matrix": ("confusion", "Actual against predicted category for Naive Bayes and Logistic Regression."),
+              "RNN, LSTM, GRU training": ("rnn_curves", "Training loss and validation accuracy for 10 epochs."),
+              "Word vectors (PCA)": ("pca", "GloVe vectors in 2D. Words of the same subject sit together."),
+              "Choosing LDA topics": ("coherence", "Coherence is highest at 8 topics.")}
+    pick = st.segmented_control("Chart", list(charts), default="Attention heatmap", label_visibility="collapsed") or "Attention heatmap"
+    st.image(f"figures/{charts[pick][0]}.png", caption=charts[pick][1], width=900)
+
 
 with tab1:
     source = st.radio("Where is the article?", ["Example", "Paste text", "Upload a file", "Web link"], horizontal=True)

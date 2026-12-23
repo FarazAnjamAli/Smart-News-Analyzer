@@ -7,7 +7,7 @@ Course project for **AIC365 – Natural Language Processing**, COMSATS Universit
 
 One news article goes in and passes through every NLP step we studied. The result is its category, key facts, names, topic and summary. You can also ask questions about the news, and the system says "not found" when the articles have no answer.
 
-![Demo app](docs/app.png)
+![Dashboard](docs/app.png)
 
 ## What is inside
 
@@ -53,7 +53,7 @@ Same train (1,463) / validation (313) / test (314) split for every model.
 
 The saved outputs come from a CPU run without access to Hugging Face. The cells that use Hugging Face models (DistilBERT, BERT NER, GPT-2, T5, Flan-T5, MiniLM) therefore have no saved output yet; they fill in when you run the notebook in Colab.
 
-**Demo app (no GPU needed):**
+**Dashboard (no GPU needed):** four tabs: results dashboard, article analyzer, question answering and typing helper.
 
 ```bash
 pip install -r requirements.txt
@@ -67,7 +67,8 @@ The first start downloads the articles and trains the small models.
 
 ```
 Smart_News_Analyzer.ipynb   full project with explanations and results
-app.py                      Streamlit demo
+app.py                      Streamlit dashboard and demo
+run_app.bat                 starts the dashboard on Windows
 figures/                    charts and the interactive topic map (lda_topics.html)
 models/date_model.pt        trained attention model for dates
 models/results.json         all scores
